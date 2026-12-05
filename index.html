@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Angsuman Goswami">
+  <meta name="theme-color" content="#4F46E5">
+  <title>FOCUS HUB — Productivity Dashboard</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('focushub-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="bg-surface dark:bg-dark-surface text-on-surface dark:text-dark-on-surface font-body min-h-screen antialiased transition-colors duration-state-change">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-surface-container dark:bg-dark-surface-container border-r border-outline-variant dark:border-dark-outline-variant px-lg py-xl justify-between sticky top-0 h-screen">
+      <div class="flex flex-col gap-xl">
+        <div class="flex items-center gap-md px-sm">
+          <div class="w-10 h-10 rounded-md bg-primary dark:bg-dark-primary text-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0 shadow-sm">
+            <span class="material-symbols-outlined text-[22px] icon-filled" aria-hidden="true">bolt</span>
+          </div>
+          <div class="min-w-0">
+            <p class="font-headline text-title-md text-on-surface dark:text-dark-on-surface tracking-tight">FOCUS HUB</p>
+            <p class="font-label text-label-sm text-on-surface-variant dark:text-dark-on-surface-variant">Workspace</p>
+          </div>
+        </div>
+
+        <nav aria-label="Desktop navigation" class="flex flex-col gap-xs" id="desktop-nav">
+          <button type="button" data-nav="dashboard" class="nav-item w-full flex items-center gap-md px-md py-md rounded-md font-label text-label-lg transition-colors duration-state-change text-left">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">space_dashboard</span>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" data-nav="apps" class="nav-item w-full flex items-center gap-md px-md py-md rounded-md font-label text-label-lg transition-colors duration-state-change text-left">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apps</span>
+            <span>Quick Launch</span>
+          </button>
+          <button type="button" data-nav="timer" class="nav-item w-full flex items-center justify-between gap-md px-md py-md rounded-md font-label text-label-lg transition-colors duration-state-change text-left">
+            <span class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">timer</span>
+              <span>Focus Timer</span>
+            </span>
+            <span id="sidebar-timer-pill" class="hidden px-sm py-xs rounded-full bg-primary-container dark:bg-dark-primary-container text-on-primary-container dark:text-dark-on-primary-container font-mono text-label-sm tabular-nums">25:00</span>
+          </button>
+          <button type="button" data-nav="tasks" class="nav-item w-full flex items-center justify-between gap-md px-md py-md rounded-md font-label text-label-lg transition-colors duration-state-change text-left">
+            <span class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+              <span>Tasks</span>
+            </span>
+            <span id="sidebar-tasks-pill" class="px-sm py-xs rounded-full bg-surface-container-high dark:bg-dark-surface-container-high text-on-surface-variant dark:text-dark-on-surface-variant font-mono text-label-sm tabular-nums">0</span>
+          </button>
+          <button type="button" data-nav="settings" class="nav-item w-full flex items-center gap-md px-md py-md rounded-md font-label text-label-lg transition-colors duration-state-change text-left">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-md">
+        <div class="p-md rounded-lg bg-surface-container-low dark:bg-dark-surface-container-low border border-outline-variant dark:border-dark-outline-variant flex items-center gap-md">
+          <button id="sidebar-avatar-btn" type="button" data-open-avatar-modal aria-label="Change avatar" title="Change avatar" class="group relative w-10 h-10 rounded-md overflow-hidden shrink-0 border border-outline-variant dark:border-dark-outline-variant hover:border-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+            <div id="sidebar-avatar-slot" class="w-full h-full">
+              <img src="assets/avatar.png" alt="User avatar" class="w-full h-full object-cover">
+            </div>
+            <span class="opacity-0 group-hover:opacity-100 absolute inset-0 bg-scrim/45 text-white flex items-center justify-center transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">photo_camera</span>
+            </span>
+          </button>
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-user-name" class="font-label text-label-lg text-on-surface dark:text-dark-on-surface truncate">Alex</p>
+            <p id="sidebar-focus-summary" class="font-body text-body-sm text-on-surface-variant dark:text-dark-on-surface-variant tabular-nums truncate">2h 30m today</p>
+          </div>
+          <button type="button" data-open-avatar-modal aria-label="Change avatar" title="Change avatar" class="w-8 h-8 rounded-md text-on-surface-variant dark:text-dark-on-surface-variant hover:text-on-surface dark:hover:text-dark-on-surface hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0 max-w-md w-full mx-auto lg:max-w-6xl pb-24 lg:pb-xl">
+      <!-- Top Header -->
+      <header class="px-lg lg:px-2xl pt-xl pb-md flex items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs min-w-0">
+          <h1 id="header-headline" class="font-headline text-headline-sm lg:text-headline-md text-on-surface dark:text-dark-on-surface truncate">Focus on what matters.</h1>
+          <p id="header-subline" class="font-body text-body-sm text-on-surface-variant dark:text-dark-on-surface-variant tabular-nums truncate">Loading...</p>
+        </div>
+        <div class="flex items-center gap-sm shrink-0">
+          <button id="theme-toggle" type="button" aria-label="Toggle light or dark theme" title="Toggle theme (T)" class="w-11 h-11 rounded-md bg-surface-container dark:bg-dark-surface-container border border-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-on-surface-variant dark:text-dark-on-surface-variant hover:text-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] dark:hidden" aria-hidden="true">dark_mode</span>
+            <span class="material-symbols-outlined text-[20px] hidden dark:inline-block" aria-hidden="true">light_mode</span>
+          </button>
+          <div class="relative">
+            <button id="notifications-btn" type="button" aria-label="Notifications" aria-expanded="false" aria-haspopup="true" class="relative w-11 h-11 rounded-md bg-surface-container dark:bg-dark-surface-container border border-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-on-surface-variant dark:text-dark-on-surface-variant hover:text-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+              <span id="notifications-dot" class="hidden absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-primary dark:bg-dark-primary" aria-hidden="true"></span>
+            </button>
+            <!-- Notifications Popover -->
+            <div id="notifications-panel" class="hidden absolute right-0 mt-sm w-80 max-w-[calc(100vw-2rem)] z-40 bg-surface-container dark:bg-dark-surface-container border border-outline-variant dark:border-dark-outline-variant rounded-lg shadow-xl p-lg backdrop-enter">
+              <div class="flex items-center justify-between pb-md border-b border-outline-variant dark:border-dark-outline-variant">
+                <h2 class="font-headline text-title-md text-on-surface dark:text-dark-on-surface">Notifications</h2>
+                <button id="clear-notifications-btn" type="button" class="font-label text-label-md text-primary dark:text-dark-primary hover:underline">Clear all</button>
+              </div>
+              <div id="notifications-list" class="mt-md flex flex-col gap-sm max-h-72 overflow-y-auto"></div>
+            </div>
+          </div>
+          <button id="header-avatar-btn" type="button" data-open-avatar-modal aria-label="Change avatar" title="Change avatar" class="lg:hidden relative w-11 h-11 rounded-md overflow-hidden border border-outline-variant dark:border-dark-outline-variant hover:border-primary dark:hover:border-dark-primary shrink-0 transition-colors duration-state-change">
+            <div id="header-avatar-slot" class="w-full h-full">
+              <img src="assets/avatar.png" alt="User avatar" class="w-full h-full object-cover">
+            </div>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Active View Root -->
+      <main id="app-main" class="flex-1 px-lg lg:px-2xl flex flex-col gap-xl"></main>
+
+      <footer class="px-lg lg:px-2xl pt-xl pb-md text-center lg:text-left">
+        <p class="font-body text-body-sm text-on-surface-variant dark:text-dark-on-surface-variant">FOCUS HUB • Developed by <span class="font-medium text-on-surface dark:text-dark-on-surface">Angsuman Goswami</span></p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav aria-label="Mobile navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container/95 dark:bg-dark-surface-container/95 backdrop-blur-md border-t border-outline-variant dark:border-dark-outline-variant px-sm pt-sm pb-safe">
+    <div class="max-w-md mx-auto grid grid-cols-5 gap-xs" id="mobile-nav">
+      <button type="button" data-nav="dashboard" class="mobile-nav-item flex flex-col items-center justify-center gap-xs py-xs rounded-md transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">space_dashboard</span>
+        <span class="font-label text-label-sm">Home</span>
+      </button>
+      <button type="button" data-nav="apps" class="mobile-nav-item flex flex-col items-center justify-center gap-xs py-xs rounded-md transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">apps</span>
+        <span class="font-label text-label-sm">Apps</span>
+      </button>
+      <button type="button" data-nav="timer" class="mobile-nav-item relative flex flex-col items-center justify-center gap-xs py-xs rounded-md transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">timer</span>
+        <span class="font-label text-label-sm">Timer</span>
+        <span id="mobile-timer-dot" class="hidden absolute top-1 right-4 w-2 h-2 rounded-full bg-primary dark:bg-dark-primary"></span>
+      </button>
+      <button type="button" data-nav="tasks" class="mobile-nav-item flex flex-col items-center justify-center gap-xs py-xs rounded-md transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span>
+        <span class="font-label text-label-sm">Tasks</span>
+      </button>
+      <button type="button" data-nav="settings" class="mobile-nav-item flex flex-col items-center justify-center gap-xs py-xs rounded-md transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+        <span class="font-label text-label-sm">Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-lg bg-scrim/50 backdrop-blur-[2px] backdrop-enter" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-card" class="w-full sm:max-w-md bg-surface-container dark:bg-dark-surface-container border border-outline-variant dark:border-dark-outline-variant rounded-t-xl sm:rounded-xl shadow-2xl p-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-md border-b border-outline-variant dark:border-dark-outline-variant">
+        <h2 id="modal-title" class="font-headline text-headline-sm text-on-surface dark:text-dark-on-surface">Modal</h2>
+        <button id="modal-close-btn" type="button" aria-label="Close modal" class="w-9 h-9 rounded-md hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high flex items-center justify-center text-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div id="modal-body" class="pt-lg"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed bottom-20 lg:bottom-6 right-4 z-50 flex flex-col gap-sm pointer-events-none" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Focus Hub",
+  "short_name": "Focus Hub",
+  "description": "Personal productivity command center — quick launch apps, focus timer, and daily tasks.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F8FA",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "./assets/avatar.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
